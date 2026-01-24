@@ -1,0 +1,22 @@
+{
+  "students": {
+    "list": [
+      {
+        "first_name": "John",
+        "last_name": "Doe",
+        "email": "john@example.com",
+        "status": "active",
+        "enrollment_date": "2023-08-15",
+        "avatar_url": "https://i.pravatar.cc/150?img=1"
+      },
+      {
+        "first_name": "Jane",
+        "last_name": "Smith",
+        "email": "jane@example.com",
+        "status": "graduated",
+        "enrollment_date": "2022-05-20",
+        "avatar_url": "https://i.pravatar.cc/150?img=2"
+      }
+    ]
+  }
+}
