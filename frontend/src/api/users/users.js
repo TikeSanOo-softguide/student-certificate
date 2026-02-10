@@ -1,11 +1,11 @@
-import api from "../../api/axios/axios";
+import api from '../../api/axios/axios';
 
 /**
  * LOGIN
  * POST /login
  */
 export function loginApi(data) {
-    return api.post("/login", data);
+  return api.post('/login', data);
 }
 
 /**
@@ -13,7 +13,7 @@ export function loginApi(data) {
  * GET /users
  */
 export function getAllUsersApi() {
-    return api.get("/users");
+  return api.get('/users');
 }
 
 /**
@@ -21,7 +21,7 @@ export function getAllUsersApi() {
  * GET /users/:id
  */
 export function getUserByIdApi(id) {
-    return api.get(`/users/${id}`);
+  return api.get(`/users/${id}`);
 }
 
 /**
@@ -29,7 +29,7 @@ export function getUserByIdApi(id) {
  * POST /users/create
  */
 export function createUserApi(data) {
-    return api.post("/users/create", data);
+  return api.post('/users/create', data);
 }
 
 /**
@@ -37,7 +37,7 @@ export function createUserApi(data) {
  * PUT /users/:id
  */
 export function updateUserApi(id, data) {
-    return api.put(`/users/${id}`, data);
+  return api.put(`/users/${id}`, data);
 }
 
 /**
@@ -45,5 +45,5 @@ export function updateUserApi(id, data) {
  * DELETE /users/:id
  */
 export function deleteUserApi(id) {
-    return api.delete(`/users/${id}`);
+  return api.delete(`/users/${id}`);
 }

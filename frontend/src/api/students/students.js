@@ -1,4 +1,4 @@
-import api from "../../api/axios/axios";
+import api from '../../api/axios/axios';
 
 /**
  * GET ALL students
@@ -6,7 +6,7 @@ import api from "../../api/axios/axios";
  */
 
 export function getStudents() {
-    return api.get("/students");
+  return api.get('/students');
 }
 
 /**
@@ -14,29 +14,29 @@ export function getStudents() {
  * GET /students/:id
  */
 export function getStudentById(id) {
-    return api.get(`/students/${id}`);
+  return api.get(`/students/${id}`);
 }
 
 /**
  * CREATE Students
  * POST /students/create
  */
-export function createStudent(data) {
-    return api.post("/students/create", data);
+export function createStudentApi(data) {
+  return api.post('/students/create', data);
 }
 
 /**
  * UPDATE Students
  * PUT /students/:id
  */
-export function updateStudent(id, data) {
-    return api.put(`/students/${id}`, data);
+export function updateStudentApi(id, data) {
+  return api.put(`/students/${id}`, data);
 }
 
 /**
  * DELETE Students
  * DELETE /students/:id
  */
-export function deleteStudent(id) {
-    return api.delete(`/students/${id}`);
+export function deleteStudentApi(ids) {
+  return api.delete('/students/delete', { data: { ids } });
 }

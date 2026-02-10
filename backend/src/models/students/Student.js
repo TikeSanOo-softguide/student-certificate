@@ -1,3 +1,4 @@
+// models/Student.js
 import mongoose from 'mongoose';
 
 const studentSchema = new mongoose.Schema(
@@ -5,15 +6,17 @@ const studentSchema = new mongoose.Schema(
         code: {
             type: String,
             required: true,
-            unique: true
+            unique: true,
+            trim: true
         },
         name: {
             type: String,
-            required: true
+            required: true,
+            trim: true
         },
-        user_id: {
+        township_id: {
             type: mongoose.Schema.Types.ObjectId,
-            ref: 'User',
+            ref: 'Township',
             required: true
         },
         course_id: {
@@ -24,12 +27,13 @@ const studentSchema = new mongoose.Schema(
         status: {
             type: String,
             enum: ['complete', 'incomplete'],
-            default: 'complete'
+            default: 'incomplete'
         }
     },
     {
-        timestamps: true // createdAt, updatedAt
+        timestamps: true
     }
 );
+
 const Student = mongoose.model('Student', studentSchema);
 export default Student;

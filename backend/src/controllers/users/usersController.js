@@ -11,20 +11,19 @@ const SALT_ROUNDS = 10;
  * @desc    User Login
  * @route   POST /api/certificate/login
  */
-export const login = async (req, res) => {
+export async function login(req, res) {
     try {
         const { email, password } = req.body;
         if (!email || !password) {
-            return res.status(400).json({ message: "Email and password are required" });
+            return res.status(400).json({ message: "အီးမေးလ်နဲ့ စကားဝှက် အရင်းအချက်လိုအပ်သည်" });
         }
         const user = await User.findOne({ email });
         if (!user) {
-            return res.status(401).json({ message: "Invalid email or password" });
+            return res.status(401).json({ message: "အီးမေးလ် သို့မဟုတ် စကားဝှက်မှားနေသည်" });
         }
         const isMatch = await bcrypt.compare(password, user.encrypted_password);
-        console.log("Password match:", isMatch);
         if (!isMatch) {
-            return res.status(401).json({ message: "Invalid email or password" });
+            return res.status(401).json({ message: "အီးမေးလ် သို့မဟုတ် စကားဝှက်မှားနေသည်" });
         }
 
         const token = jwt.sign(
@@ -43,138 +42,91 @@ export const login = async (req, res) => {
         });
     } catch (error) {
         console.error("Login error:", error);
-        res.status(500).json({ message: "Server error" });
+        res.status(500).json({ message: "ဆာဗာအမှား" });
     }
-};
+}
 
 /**
  * @desc    Get all users
  * @route   GET /api/certificate/users
  */
-export const getAllUsers = async (req, res) => {
+export async function getAllUsers(req, res) {
     try {
-        // const users = await User.find().select("-encrypted_password");
         const users = await User.aggregate([
             {
                 $addFields: {
-                    _idStr: { $toString: "$_id" }, // ObjectId → string
-                    sortCreatedDate: {
-                        $ifNull: ["$createdAt", "$created_date"]
-                    }
+                    sortCreatedDate: { $ifNull: ["$createdAt", "$created_date"] }
                 }
             },
-            {
-                $lookup: {
-                    from: "courses",
-                    localField: "_idStr",
-                    foreignField: "user_id",
-                    as: "courses"
-                }
-            },
-            {
-                $sort: { sortCreatedDate: -1 } // latest first
-            },
-            {
-                $project: {
-                    _idStr: 0,
-                    sortCreatedDate: 0
-                }
-            }
+            { $sort: { sortCreatedDate: -1 } },
+            { $project: { sortCreatedDate: 0 } }
         ]);
 
         res.status(200).json(users);
     } catch (error) {
-        console.error("Get users error:", error);
-        res.status(500).json({ message: "Server error" });
+        res.status(500).json({ message: "ဆာဗာအမှား" });
     }
-};
+}
 
 /**
  * @desc    Get user by ID
  * @route   GET /api/certificate/user/:id
  */
-export const getUserById = async (req, res) => {
+export async function getUserById(req, res) {
     try {
         const { id } = req.params;
 
         if (!mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({ message: 'Invalid user ID' });
+            return res.status(400).json({ message: 'အသုံးပြုသူ ID မှားနေသည်' });
         }
 
         const user = await User.aggregate([
-            {
-                $match: { _id: new mongoose.Types.ObjectId(id) }
-            },
-            {
-                $lookup: {
-                    from: 'courses',
-                    localField: '_id',
-                    foreignField: 'user_id',
-                    as: 'courses'
-                }
-            },
-            {
-                $project: {
-                    encrypted_password: 0
-                }
-            }
+            { $match: { _id: new mongoose.Types.ObjectId(id) } },
+            { $lookup: { from: 'courses', localField: '_id', foreignField: 'user_id', as: 'courses' } },
+            { $project: { encrypted_password: 0 } }
         ]);
         if (!user.length) {
-            return res.status(404).json({ message: 'User not found' });
+            return res.status(404).json({ message: 'အသုံးပြုသူမတွေ့ပါ' });
         }
 
         res.status(200).json(user[0]);
     } catch (error) {
         console.error("Get user error:", error);
-        res.status(500).json({ message: "Server error" });
+        res.status(500).json({ message: "ဆာဗာအမှား" });
     }
-};
+}
 
 /**
  * @desc    Create new user (Register)
  * @route   POST /api/certificate/user/create
  */
-export const createUser = async (req, res) => {
-    console.log("Create user request body:", req.body);
+export async function createUser(req, res) {
     try {
         const { username, email, password } = req.body;
-
-        if (!username || !email || !password) {
-            return res.status(400).json({ message: "All fields are required" });
-        }
-
         const existingUser = await User.findOne({ email });
         if (existingUser) {
-            return res.status(409).json({ message: "Email already exists" });
+            return res.status(409).json({ message: "အသုံးပြုပြီးသား အီးမေးလ်ဖြစ်နေပါသည်" });
         }
 
         const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
 
-        const user = await User.create({
-            username,
-            email,
-            encrypted_password: hashedPassword,
-        });
+        const user = await User.create({ username, email, encrypted_password: hashedPassword });
 
         res.status(201).json({
-            message: "User created successfully",
-            user: {
-                id: user._id,
-                username: user.username,
-                email: user.email,
-            },
+            message: "အသုံးပြုသူကို အောင်မြင်စွာ ဖန်တီးပြီးပါပြီ",
+            user: { id: user._id, username: user.username, email: user.email },
         });
     } catch (error) {
         console.error("Create user error:", error);
-        res.status(500).json({ message: "Server error" });
+        res.status(500).json({ message: "ဆာဗာအမှား" });
     }
-};
+}
 
 /**
  * @desc    Update user
  * @route   PUT /api/certificate/user/:id
  */
-export const updateUser = async (req, res) => {
+export async function updateUser(req, res) {
     try {
         const { username, email, password } = req.body;
 
@@ -185,54 +137,41 @@ export const updateUser = async (req, res) => {
             updateData.encrypted_password = await bcrypt.hash(password, SALT_ROUNDS);
         }
 
-        const user = await User.findByIdAndUpdate(
-            req.params.id,
-            updateData,
-            { new: true }
-        ).select("-encrypted_password");
+        const user = await User.findByIdAndUpdate(req.params.id, updateData, { new: true }).select("-encrypted_password");
 
         if (!user) {
-            return res.status(404).json({ message: "User not found" });
+            return res.status(404).json({ message: "အသုံးပြုသူမတွေ့ပါ" });
         }
 
-        res.status(200).json({
-            message: "User updated successfully",
-            user,
-        });
+        res.status(200).json({ message: "အသုံးပြုသူကို အောင်မြင်စွာ အပ်ဒိတ်လုပ်ပြီးပါပြီ", user });
     } catch (error) {
         console.error("Update user error:", error);
-        res.status(500).json({ message: "Server error" });
+        res.status(500).json({ message: "ဆာဗာအမှား" });
     }
-};
+}
 
 /**
  * @desc    Delete user
  * @route   DELETE /api/certificate/user/:id
  */
-
 export async function deleteUser(req, res) {
     try {
         const { id } = req.params;
 
         if (!mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({ message: 'Invalid user ID' });
+            return res.status(400).json({ message: 'အသုံးပြုသူ ID မှားနေသည်' });
         }
 
-        // 1️⃣ Delete child courses first
-        await Course.deleteMany({ user_id: id });
-
-        // 2️⃣ Delete user
+        await Course.deleteMany({ user_id: id }); // child courses ဖျက်
         const user = await User.findByIdAndDelete(id);
 
         if (!user) {
-            return res.status(404).json({ message: 'User not found' });
+            return res.status(404).json({ message: 'အသုံးပြုသူမတွေ့ပါ' });
         }
 
-        res.status(200).json({
-            message: 'User and related courses deleted successfully'
-        });
+        res.status(200).json({ message: 'အသုံးပြုသူနှင့် သက်ဆိုင်ရာသင်တန်းများကို အောင်မြင်စွာ ဖျက်ပြီးပါပြီ' });
     } catch (error) {
         console.error('Delete user error:', error);
-        res.status(500).json({ message: 'Server error' });
+        res.status(500).json({ message: 'ဆာဗာအမှား' });
     }
-};
+}

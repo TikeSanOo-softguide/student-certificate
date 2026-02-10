@@ -8,6 +8,9 @@ import studentsRoutes from "./routes/students/studentsRoutes.js";
 import { connectDB } from "./config/db.js";
 // import rateLimiter from "./middleware/rateLimiter.js";
 import loginRoutes from "./routes/login/loginRoutes.js";
+import excelRoutes from "./routes/excel/excelRoutes.js";
+import pdfRoutes from "./routes/pdf/pdfRoutes.js";
+import townshipsRoutes from "./routes/township/townshipsRoutes.js";
 
 dotenv.config();
 
@@ -28,8 +31,11 @@ app.use(express.json());
 // app.use(rateLimiter);
 app.use("/api/login", loginRoutes);
 app.use("/api/users", usersRoutes);
+app.use("/api/townships", townshipsRoutes);
 app.use("/api/courses", coursesRoutes);
 app.use("/api/students", studentsRoutes);
+app.use("/api/students-lists", excelRoutes);
+app.use("/api/pdf", pdfRoutes)
 
 // if (process.env.NODE_ENV === "production") {
 //   app.use(express.static(path.join(__dirname, "../frontend/dist")));

@@ -1,81 +1,142 @@
 import React from 'react';
-import { X, Mail, Shield, Calendar } from 'lucide-react';
+import { X, Mail, Shield, Calendar, User, Phone } from 'lucide-react';
 import { format } from 'date-fns';
 
+const changeName = (text) => {
+  return text
+    .toLowerCase()
+    .split(' ')
+    .filter((word) => word)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+};
+
 export default function UserViewForm({ user, onClose }) {
-    console.log('UserViewForm user:', user);
-  const roleStyles = {
-    admin: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
-    user: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
+  const iconColors = {
+    mail: 'text-emerald-400',
+    shield: 'text-purple-400',
+    calendar: 'text-blue-400',
+    phone: 'text-green-400',
+    user: 'text-yellow-400',
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      
-      <div className="relative w-full max-w-lg bg-black/80 backdrop-blur-3xl border border-emerald-400/40 rounded-3xl shadow-2xl overflow-hidden">
-        {/* Decorative Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/20 via-teal-500/15 to-cyan-500/20 pointer-events-none" />
-        
-        {/* Header */}
-        <div className="relative flex items-center justify-between p-3 border-b border-emerald-500/20 bg-gradient-to-r from-emerald-500/10 to-teal-500/10">
-          <h2 className="text-2xl font-bold text-white">User Details</h2>
-          <button
-            onClick={onClose}
-            className="p-2 rounded-xl text-emerald-400 hover:text-white hover:bg-emerald-500/20 transition-all"
-          >
-            <X className="w-5 h-5" />
-          </button>
+
+      {/* Reduced width from max-w-xl to max-w-md */}
+      <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-emerald-400/30 bg-black/80 shadow-2xl backdrop-blur-3xl">
+        {/* Original Background Gradient */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-cyan-500/15" />
+
+        {/* Header - Updated style */}
+        <div className="relative border-b border-emerald-500/20 bg-gradient-to-r from-emerald-500/10 to-teal-500/5 p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="bg-gradient-to-r from-emerald-200 to-cyan-200 bg-clip-text text-xl font-bold text-transparent">
+                အသုံးပြုသူ အသေးစိတ်
+              </h2>
+              <p className="mt-1 text-xs text-slate-300">အသုံးပြုသူဆိုင်ရာအချက်အလက်များ</p>
+            </div>
+            <button
+              onClick={onClose}
+              className="rounded-xl p-2 text-slate-300 backdrop-blur-xl transition-all hover:bg-white/5 hover:text-white"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
         {/* Content */}
-        <div className="relative p-8 space-y-6">
-          {/* Profile */}
-<div className="flex items-center gap-3">
-  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-400 via-indigo-400 to-purple-400 flex items-center justify-center text-white text-xl font-bold shadow-md shadow-blue-200/30">
-    {user.username?.[0] || user.email?.[0] || 'U'}
-  </div>
-  <div>
-    <h3 className="text-xl font-bold text-white">{user.username || 'No name'}</h3>
-    <span
-      className={`inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-medium border ${roleStyles[user.role] || roleStyles.user}`}
-    >
-      {"Admin"}
-    </span>
-  </div>
-</div>
-
-
-          {/* Details */}
+        <div className="relative p-6">
           <div className="space-y-4">
-            <div className="flex items-start gap-3 p-4 rounded-xl bg-white/5 border border-white/10">
-              <Mail className="w-5 h-5 text-emerald-400 mt-0.5" />
-              <div>
-                <p className="text-sm text-slate-400">Email</p>
-                <p className="text-white font-medium">{user.email}</p>
+            {/* User Details Grid - Changed to single column */}
+            <div className="space-y-4">
+              {/* Email */}
+              <div className="rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl transition-all duration-300 hover:bg-transparent">
+                <div className="flex items-center gap-3">
+                  <div className="rounded-lg border border-white/10 bg-black/40 p-2">
+                    <Mail className={`h-5 w-5 ${iconColors.mail}`} />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-xs font-medium text-slate-300">အီးမေးလ်</p>
+                    <p className="truncate pt-1 text-sm font-medium text-white">
+                      {user.email || 'N/A'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Phone Number */}
+              <div className="rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl transition-all duration-300 hover:bg-transparent">
+                <div className="flex items-center gap-3">
+                  <div className="rounded-lg border border-white/10 bg-black/40 p-2">
+                    <Phone className={`h-5 w-5 ${iconColors.phone}`} />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-xs font-medium text-slate-300">ဖုန်းနံပါတ်</p>
+                    <p className="pt-1 text-sm font-medium text-white">
+                      {user.phone || '070707070'}
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="flex items-start gap-3 p-4 rounded-xl bg-white/5 border border-white/10">
-              <Shield className="w-5 h-5 text-emerald-400 mt-0.5" />
-              <div>
-                <p className="text-sm text-slate-400">Role</p>
-                <p className="text-white font-medium capitalize">{"Admin"}</p>
+            {/* Additional Details Section */}
+            <div className="rounded-xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl transition-all duration-300 hover:bg-transparent">
+              <h4 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-300">
+                အသုံးပြုသူအချက်အလက်
+              </h4>
+
+              <div className="space-y-4">
+                {/* UserName */}
+                <div className="group flex items-center justify-between border-b border-white/10 pb-3 transition-all duration-300">
+                  <div className="flex items-center gap-3">
+                    <div className="rounded-lg border border-white/10 bg-black/30 p-1.5 transition-colors group-hover:border-purple-400/30">
+                      <User className={`h-4 w-4 ${iconColors.user}`} />
+                    </div>
+                    <span className="text-sm text-slate-300">အသုံးပြုသူ အမည်</span>
+                  </div>
+                  <span className="rounded-lg border border-white/30 px-3 py-1 text-left text-sm font-medium capitalize text-white">
+                    {changeName(user.username || 'No name')}
+                  </span>
+                </div>
+
+                {/* Role */}
+                <div className="group flex items-center justify-between border-b border-white/10 pb-3 transition-all duration-300">
+                  <div className="flex items-center gap-3">
+                    <div className="rounded-lg border border-white/10 bg-black/30 p-1.5 transition-colors group-hover:border-purple-400/30">
+                      <Shield className={`h-4 w-4 ${iconColors.shield}`} />
+                    </div>
+                    <span className="text-sm text-slate-300">လုပ်ပိုင်ခွင့်</span>
+                  </div>
+                  <span className="rounded-lg border border-white/30 px-3 py-1 text-left text-sm font-medium capitalize text-white">
+                    {user.role || 'admin'}
+                  </span>
+                </div>
+
+                {/* Created Date */}
+                {(user.created_at || user.createdAt) && (
+                  <div className="group flex items-center justify-between border-b border-white/10 pb-3 transition-all duration-300">
+                    <div className="flex items-center gap-3">
+                      <div className="rounded-lg border border-white/10 bg-black/30 p-1.5 transition-colors group-hover:border-blue-400/30">
+                        <Calendar className={`h-4 w-4 ${iconColors.calendar}`} />
+                      </div>
+                      <span className="text-sm text-slate-300">စာရင်းသွင်းသည့်နေ့</span>
+                    </div>
+                    <span className="rounded-lg border border-white/30 px-3 py-1 text-left text-sm font-medium text-white">
+                      {format(new Date(user.createdAt || user.created_at), 'MMMM d, yyyy')}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
-            {(user.created_at || user.createdAt) && (
-            <div className="flex items-start gap-3 p-4 rounded-xl bg-white/5 border border-white/10">
-                <Calendar className="w-5 h-5 text-emerald-400 mt-0.5" />
-                <div>
-                <p className="text-sm text-slate-400">Joined</p>
-                <p className="text-white font-medium">
-                    {format(new Date(user.createdAt || user.created_at), 'MMMM d, yyyy')}
-                </p>
-                </div>
-            </div>
-            )}
           </div>
         </div>
+
+        {/* Decorative bottom accent */}
+        <div className="h-1 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
       </div>
     </div>
   );

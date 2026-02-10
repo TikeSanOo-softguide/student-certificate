@@ -1,5 +1,5 @@
-import Router from "./route/router";
-import { Toaster } from "@/components/ui/toaster";
+import Router from './route/router';
+import { Toaster } from '@/components/ui/toaster';
 
 const App = () => {
   return (
@@ -11,5 +11,3 @@ const App = () => {
 };
 
 export default App;
-
-
