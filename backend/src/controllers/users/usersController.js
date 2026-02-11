@@ -3,8 +3,6 @@ import jwt from "jsonwebtoken";
 import User from "../../models/users/User.js";
 import Course from "../../models/courses/Course.js";
 import mongoose from "mongoose";
-
-const JWT_SECRET = process.env.JWT_SECRET || "your_jwt_secret_here";
 const SALT_ROUNDS = 10;
 
 /**
@@ -28,7 +26,7 @@ export async function login(req, res) {
 
         const token = jwt.sign(
             { id: user._id, email: user.email },
-            JWT_SECRET,
+            process.env.JWT_SECRET,
             { expiresIn: "1h" }
         );
 
